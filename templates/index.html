@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Leaf Recognition System</title>
+  <style>
+    /* Reset */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: white;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Page containers */
+    .page {
+      display: none;
+      height: 100vh;
+      width: 100vw;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      text-align: center;
+      transition: opacity 0.8s ease;
+    }
+
+    .active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Opening page styles */
+    #page1 {
+      background: linear-gradient(135deg, #56ab2f, #a8e063);
+      animation: fadeIn 1.5s ease-in;
+    }
+
+    #page1 h1 {
+      font-size: 3.5em;
+      margin-bottom: 15px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+    }
+
+    #page1 p {
+      font-size: 1.2em;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      background: white;
+      color: #4CAF50;
+      font-size: 1.1em;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+
+    .btn:hover {
+      background: #f4f4f4;
+      transform: scale(1.05);
+    }
+
+    /* Upload page */
+    #page2 {
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    .upload-box {
+      background: rgba(255,255,255,0.15);
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      width: 350px;
+      text-align: center;
+    }
+
+    /* Stylish file input */
+    .custom-file {
+      display: inline-block;
+      padding: 12px 25px;
+      background: #ffdd57;
+      color: #333;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .custom-file:hover {
+      background: #ffc107;
+      transform: scale(1.05);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    button {
+      margin-top: 15px;
+      background: #fff;
+      color: #11998e;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      background: #f0f0f0;
+      transform: scale(1.05);
+    }
+
+    #selected-file {
+      margin-top: 10px;
+      font-size: 1em;
+      color: #ffeb3b;
+      font-weight: bold;
+      text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    }
+
+    #preview {
+      max-width: 300px;
+      margin-top: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 1.3em;
+      font-weight: bold;
+    }
+
+    /* Drag & drop area */
+    .drop-zone {
+      margin-top: 20px;
+      padding: 20px;
+      border: 2px dashed #fff;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .drop-zone.dragover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page 1: Opening -->
+  <div id="page1" class="page active">
+    <h1>🌿 Leaf Recognition System</h1>
+    <p>Identify Green & Dried Leaves with AI</p>
+    <button class="btn" onclick="goToPage(2)">Get Started</button>
+  </div>
+
+  <!-- Page 2: Upload -->
+  <div id="page2" class="page">
+    <div class="upload-box">
+      <h2>Upload or Scan Your Leaf</h2>
+      <form id="upload-form">
+        <label class="custom-file" for="file">Choose File</label>
+        <input type="file" id="file" accept="image/*" required>
+        <div id="selected-file"></div>
+
+        <div class="drop-zone" id="drop-zone">Or Drag & Drop Here</div>
+        <button type="submit">Predict</button>
+      </form>
+      <div id="result"></div>
+      <img id="preview" src="" alt="">
+    </div>
+  </div>
+
+  <script>
+    // Page switch
+    function goToPage(num) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page' + num).classList.add('active');
+    }
+
+    const form = document.getElementById('upload-form');
+    const resultDiv = document.getElementById('result');
+    const preview = document.getElementById('preview');
+    const fileInput = document.getElementById('file');
+    const selectedFileDiv = document.getElementById('selected-file');
+    const dropZone = document.getElementById('drop-zone');
+
+    // Function to handle file selection
+    function handleFile(file) {
+      if (!file) return;
+
+      selectedFileDiv.textContent = "✅ Image Selected: " + file.name;
+
+      // Preview image
+      const reader = new FileReader();
+      reader.onload = e => { preview.src = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    // File chooser
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files.length > 0) {
+        handleFile(fileInput.files[0]);
+      }
+    });
+
+    // Drag & Drop
+    dropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropZone.classList.add('dragover');
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+      dropZone.classList.remove('dragover');
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) {
+        const file = e.dataTransfer.files[0];
+        fileInput.files = e.dataTransfer.files; // sync with hidden input
+        handleFile(file);
+      }
+    });
+
+    // Prediction submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!fileInput.files.length) return;
+
+      const file = fileInput.files[0];
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('/predict', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await response.json();
+      resultDiv.innerText = data.prediction 
+        ? "✅ Predicted Leaf: " + data.prediction 
+        : "❌ Error: " + data.error;
+    });
+  </script>
+</body>
+</html>
